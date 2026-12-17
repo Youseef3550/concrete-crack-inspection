@@ -341,6 +341,7 @@ In accordance with engineering accountability, the 20 lowest-scoring images on t
 ---
 
 ## 7. Runnable Pipeline, Demo, and Bonus Deliverables
+- **Live Public Demo:** https://youseef3550-concrete-crack-inspection-appapp-ouq5sb.streamlit.app
 
 ### 7.1 Single Entrypoint CLI
 A command-line script executes Pipeline C on any unseen image:

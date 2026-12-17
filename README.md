@@ -177,3 +177,7 @@ As required by the specification, the following core operations are written stri
 
 ## 7. License
 Academic Open Source under the MIT License. Benchmark images courtesy of the CrackForest Dataset (Cui et al.).
+
+[[https://static.streamlit.io/badges/streamlit_badge_black_white.svg]](https://youseef3550-concrete-crack-inspection-appapp-ouq5sb.streamlit.app)
+
+> **Live Public Demo:** [Open Concrete Crack Inspection App](https://youseef3550-concrete-crack-inspection-appapp-ouq5sb.streamlit.app)
