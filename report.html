@@ -1,0 +1,770 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Concrete Surface Crack Detection and Structural Health Assessment Using Classical Image Processing</title>
+<style>
+@page { size: A4; margin: 17mm 16mm 17mm 16mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 10.8pt; line-height: 1.36;
+       color: #111; column-count: 1; }
+h1 { font-size: 16pt; text-align: center; margin: 0 0 4pt 0; line-height: 1.2; }
+h2 { font-size: 11.5pt; margin: 9pt 0 3pt 0; border-bottom: 1px solid #999; padding-bottom: 1pt;
+     break-after: avoid; }
+p { margin: 3pt 0; text-align: justify; }
+.authors { text-align: center; font-size: 9.5pt; margin-bottom: 6pt; }
+.abstract { border: 1px solid #bbb; background: #f6f6f6; padding: 5pt 8pt; font-size: 9.6pt;
+            text-align: justify; margin-bottom: 4pt; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 2pt 0 6pt 0;
+        break-inside: avoid; }
+th, td { border: 1px solid #aaa; padding: 1.6pt 3.5pt; vertical-align: top; text-align: left; }
+th { background: #e4e8ef; }
+code { font-family: Menlo, Consolas, monospace; font-size: 8.3pt; }
+.caption { font-size: 8.6pt; color: #333; margin: 2pt 0 2pt 0; text-align: center;
+           font-style: italic; break-after: avoid; }
+img.fig { display: block; margin: 4pt auto 1pt auto; max-width: 100%; break-inside: avoid; }
+.pipe { display: flex; align-items: stretch; gap: 0; margin: 6pt 0 2pt 0; font-size: 8pt;
+        break-inside: avoid; }
+.blk { border: 1.2px solid #1f3a68; border-radius: 4px; padding: 4pt 4pt; text-align: center;
+       flex: 1; background: #eef2f8; }
+.blk.dark { background: #1f3a68; color: white; }
+.arr { display: flex; flex-direction: column; justify-content: center; text-align: center;
+       font-size: 7pt; color: #1f3a68; padding: 0 2pt; min-width: 34pt; }
+.arr::after { content: "\2192"; font-size: 13pt; }
+ol { margin: 2pt 0; padding-left: 16pt; font-size: 9pt; }
+</style></head><body><h1>Concrete Surface Crack Detection and Structural Health Assessment Using Classical Image Processing</h1><div class="authors">Youssef Sameh · Mostafa Khateb · Saher Rasmy · Amin Elsayed · Ahmed Genedy<br>
+<i>CSE281 Digital Image Processing — Faculty of Computer Science &amp; Engineering, Alamein International University</i><br>
+Repository (tag <code>v1.0</code>): https://github.com/Youseef3550/concrete-crack-inspection ·
+Demo: https://youseef3550-concrete-crack-inspection-appapp-ouq5sb.streamlit.app</div>
+
+<div class="abstract"><b>Abstract</b> — We segment surface cracks in photographs of concrete and pavement and turn the mask into a
+PASS / MONITOR / FAIL screening decision, using only classical image processing (no learned model). On the
+CrackForest Dataset (118 images with pixel masks, 82 development / 36 test), the final pipeline — gamma
+correction, a centred Butterworth low-pass filter, a local adaptive Gaussian threshold, elliptical closing and
+small-object removal, and connected-component measurement — reaches a test IoU of <b>0.245 ± 0.137</b>, against
+0.055 for a fixed threshold of 127 and 0.047 for Otsu with a 3 × 3 opening, in 39 ms per image on a laptop CPU.
+All parameters were set on the development set. 125 logged development runs (one-factor-at-a-time tuning, six
+ablations and a restoration study) show that the local threshold, the frequency-domain smoothing and the
+morphology stage are each necessary; they also show honestly that two parameters of the frozen pipeline are not
+the development optimum and that a shape filter, proposed by the failure analysis, would raise the development
+IoU from 0.282 to 0.341.</div>
+
+<h2>1. Introduction and problem statement</h2>
+<p>Unrepaired surface cracks let water and chlorides reach the reinforcement of concrete structures. A maintenance
+engineer screening many photographs needs a tool that marks the cracked pixels, measures them and flags the
+images that need a site visit. <strong>Input:</strong> a 480 × 320 RGB JPEG, converted once to 8-bit grayscale (uint8,
+0–255) by <code>src/data.py:load_image</code>. <strong>Output:</strong> a binary crack mask (uint8 {0, 255}), the number of crack
+components, the crack area in percent of the image, the longest component (bounding-box diagonal) and the
+decision PASS (&lt; 0.20 % area), MONITOR (0.20–1.20 % and longest component &lt; 200 px) or FAIL.</p>
+<p><strong>Cost of a wrong output.</strong> A missed crack (false negative) is a safety cost: the defect is not inspected.
+A false crack (false positive: pore, gravel, shadow) is an economic cost: an unnecessary visit. <strong>Metric.</strong>
+Cracks cover 1.65 % of the pixels on average (Table 1), so an empty mask already has 98 % pixel accuracy. We use
+the intersection over union of the crack class, IoU = |A ∩ B| / |A ∪ B| = TP / (TP + FP + FN), which ignores the
+true negatives and penalises both error types; Dice, precision, recall and the absolute crack-area error are
+reported as secondary metrics.</p>
+<h2>2. Dataset and image analysis</h2>
+<p>The CrackForest Dataset [2] provides 118 real road/concrete images (480 × 320, 24-bit JPEG) with manually drawn
+crack masks; it is public for research use and is downloaded by <code>data/download_data.py</code>. The analysis below is
+computed on the 82 development images only (<code>notebooks/01_image_analysis.ipynb</code>).</p>
+<div class="caption">Table 1. Development-set statistics (82 images, grayscale).</div>
+
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Mean</th>
+<th>Min</th>
+<th>Max</th>
+<th>Finding → design decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gray-level std</td>
+<td>13.7</td>
+<td>8.1</td>
+<td>22.1</td>
+<td>narrow unimodal histogram → mild gamma (γ = 0.8), no global threshold</td>
+</tr>
+<tr>
+<td>Noise σ (Immerkær estimate)</td>
+<td>3.3</td>
+<td>0.8</td>
+<td>7.9</td>
+<td>of the order of the crack contrast → smoothing before thresholding</td>
+</tr>
+<tr>
+<td>Illumination range (p95–p5 of a σ = 25 px blur)</td>
+<td>15.5</td>
+<td>7.1</td>
+<td>41.7</td>
+<td>shading larger than the crack contrast → local adaptive threshold, 17 × 17</td>
+</tr>
+<tr>
+<td>Crack area (% of pixels)</td>
+<td>1.65</td>
+<td>0.64</td>
+<td>6.33</td>
+<td>rare class → IoU, not accuracy</td>
+</tr>
+</tbody>
+</table>
+<p>All images are 480 × 320 uint8. The histograms of crack and background pixels overlap (Fig. 1 shows the effect
+of every point operation on a typical histogram). The centred log-magnitude spectrum (Fig. 5, top left) has no
+periodic peaks: aggregate texture appears as broad, isotropic high-frequency energy and cracks only as weak
+directional streaks, which led us to a smooth low-pass filter rather than a notch filter. Cracks are 1–3 px wide
+and break into fragments after thresholding, which calls for a closing with a small structuring element; dark
+pores leave many small blobs, which calls for a minimum-area filter.</p>
+<div class="caption">Table 2. Reduction study: final pipeline on reduced copies of the 82 development images
+(<code>experiments/resolution_graylevel_study.csv</code>).</div>
+
+<table>
+<thead>
+<tr>
+<th>Gray levels</th>
+<th>8 bit</th>
+<th>6 bit</th>
+<th>5 bit</th>
+<th>4 bit</th>
+<th>3 bit</th>
+<th>2 bit</th>
+<th></th>
+<th>Resolution</th>
+<th>480×320</th>
+<th>240×160</th>
+<th>120×80</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev IoU</td>
+<td>0.282</td>
+<td>0.283</td>
+<td>0.280</td>
+<td>0.277</td>
+<td>0.225</td>
+<td>0.094</td>
+<td></td>
+<td>Dev IoU</td>
+<td>0.282</td>
+<td>0.282</td>
+<td>0.240</td>
+</tr>
+</tbody>
+</table>
+<p>The task is still possible at <strong>4 bits (16 gray levels, 98 % of the native IoU)</strong> and at <strong>240 × 160 (no loss)</strong>;
+at 3 bits or 120 × 80 the IoU drops by 15–20 %. We keep the native 8-bit, 480 × 320 images because all spatial
+parameters (D0, window, structuring element) were tuned at this scale and the pipeline is already fast.</p>
+<p><img class="fig" src="../experiments/figures/enhancement_histograms.png"></p>
+<div class="caption">Fig. 1. Point operations and sharpening on a development image, with the histogram after
+each. Equalization and the 2–98 % stretch spread the histogram most, but they also amplify aggregate texture
+(see ablation A1); gamma 0.8 only expands the dark end, where the cracks are.</div>
+
+<h2>3. Methodology</h2>
+<p><strong>3.1 Data preparation.</strong> The 118 image/mask pairs are split once with seed 42 into 82 development and 36 test
+images (<code>src/data.py:train_test_split</code>). Every test image has its reference mask. One loading function converts
+BGR to grayscale/RGB and fixes the type to uint8 [0, 255]; masks are binarised to {0, 255}. Controlled
+degradation functions add Gaussian, salt-and-pepper, speckle and Poisson noise with a fixed seed. MSE, PSNR, IoU,
+Dice and the count error are written once in <code>src/metrics.py</code> and checked on 3 × 3 arrays by hand (Table 4).</p>
+<p><strong>3.2 Baselines.</strong> <em>Trivial:</em> fixed threshold 127 on the raw grayscale image (pixels &lt; 127 are cracks).
+<em>Simple:</em> Otsu threshold followed by one 3 × 3 rectangular opening.</p>
+<p><strong>3.3 Three pipelines of increasing sophistication</strong> (parameters in <code>configs/*.json</code>, code in
+<code>src/pipeline.py</code>). <em>Pipeline A:</em> gamma 0.8 and a linear stretch of [20, 230] to [0, 255], then a global Otsu
+threshold. <em>Pipeline B:</em> gamma 0.8, a centred 2D Butterworth low-pass (D0 = 40, n = 2) applied by DFT,
+then a local adaptive Gaussian threshold (17 × 17 window, Gaussian σ = 17/6, offset C = 4). <em>Pipeline C
+(final):</em> Pipeline B followed by an elliptical 3 × 3 closing, removal of 8-connected components smaller than
+20 px, connected-component measurement and the decision rule. Fig. 2 gives the data type and range between every
+pair of stages. Pipeline C does <strong>not</strong> use hole filling: it is implemented and tested, but it lowered the
+development IoU (ablation A4) because closed crack networks enclose background.</p>
+<div class="pipe">
+<div class="blk"><b>Input</b><br>JPEG → gray</div><div class="arr">uint8<br>[0,255]</div>
+<div class="blk"><b>1 Gamma</b><br>γ = 0.8</div><div class="arr">uint8<br>[0,255]</div>
+<div class="blk"><b>2 Butterworth</b><br>DFT → H, D0 = 40, n = 2 → IDFT<br><i>complex128 inside</i></div><div class="arr">uint8<br>[0,255]</div>
+<div class="blk"><b>3 Adaptive</b><br>Gaussian 17 × 17, C = 4</div><div class="arr">binary<br>{0,255}</div>
+<div class="blk"><b>4 Morphology</b><br>ellipse 3 × 3 close, area ≥ 20</div><div class="arr">binary<br>{0,255}</div>
+<div class="blk dark"><b>5 Measure</b><br>8-CCA → PASS / MONITOR / FAIL</div>
+</div>
+<div class="caption">Fig. 2. Pipeline C block diagram with the data type and value range between stages.
+Pipeline A stops after a stretch and an Otsu threshold; Pipeline B stops after stage 3.</div>
+
+<p><strong>3.4 Justification of every choice</strong> (all measured on the development set, Section 4). <em>Gamma 0.8:</em> expands
+the dark range that contains the cracks without the texture amplification of equalization (A1). <em>Butterworth,
+n = 2, D0 = 40:</em> best cutoff of {25, 40, 65} for this filter; smoother than the ideal filter (no ringing,
+Fig. 6) and better than the spatial filters (A2). <em>Adaptive Gaussian threshold, 17 × 17, C = 4:</em> the window is
+much smaller than the shading scale but wide enough to contain background on both sides of a crack; 11 and 25
+are worse, and C = 2 marks texture everywhere. <em>Ellipse 3 × 3 closing:</em> bridges 1–2 px gaps; larger elements
+merge pores into blobs. <em>Area ≥ 20 px:</em> removes isolated pores. <em>Order:</em> smoothing before thresholding, closing
+before the area filter, so that fragments are joined before small parts are judged. <strong>Border handling:</strong> all
+NumPy neighbourhood operations use reflection without repeating the edge pixel (<code>np.pad(mode="reflect")</code>,
+identical to OpenCV <code>BORDER_REFLECT_101</code>), erosion pads with 255 and dilation with 0 (OpenCV defaults); the DFT
+is periodic.</p>
+<p><strong>3.5 NumPy implementations and hand-worked examples.</strong> Every work package wrote at least two operations in
+NumPy and compared them with OpenCV or SciPy in <code>tests/test_numpy_vs_lib.py</code> (17 tests, run on every push by
+GitHub Actions).</p>
+<div class="caption">Table 3. NumPy implementations, library check and owner.</div>
+
+<table>
+<thead>
+<tr>
+<th>Operation (file)</th>
+<th>Library reference</th>
+<th>Result</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D convolution, mean &amp; Gaussian filters (<code>enhancement.py</code>)</td>
+<td><code>cv2.filter2D</code>, <code>cv2.blur</code></td>
+<td>max diff &lt; 1e-9 / ≤ 1 gray level</td>
+<td>M. Khateb</td>
+</tr>
+<tr>
+<td>Histogram equalization (<code>enhancement.py</code>)</td>
+<td><code>cv2.equalizeHist</code></td>
+<td>max diff ≤ 2</td>
+<td>M. Khateb</td>
+</tr>
+<tr>
+<td>Median, min, max filters (<code>restoration.py</code>)</td>
+<td><code>cv2.medianBlur</code>, <code>cv2.erode/dilate</code></td>
+<td><code>np.array_equal</code></td>
+<td>S. Rasmy</td>
+</tr>
+<tr>
+<td>Butterworth / Gaussian transfer functions (<code>frequency.py</code>)</td>
+<td>hand-worked 5 × 5 grid</td>
+<td>H(D0) = 0.5 / e^−0.5</td>
+<td>S. Rasmy</td>
+</tr>
+<tr>
+<td>Sobel magnitude, Otsu threshold (<code>segmentation.py</code>)</td>
+<td><code>cv2.Sobel</code>, <code>cv2.threshold</code></td>
+<td>max diff ≤ 1 / same T</td>
+<td>A. Elsayed</td>
+</tr>
+<tr>
+<td>Separable Gaussian for adaptive threshold (<code>segmentation.py</code>)</td>
+<td><code>cv2.GaussianBlur</code></td>
+<td>max diff &lt; 1e-6</td>
+<td>A. Elsayed</td>
+</tr>
+<tr>
+<td>Erosion, dilation (<code>morphology.py</code>)</td>
+<td><code>cv2.erode</code>, <code>cv2.dilate</code></td>
+<td><code>np.array_equal</code></td>
+<td>A. Genedy</td>
+</tr>
+<tr>
+<td>Hole filling by reconstruction (<code>morphology.py</code>)</td>
+<td><code>scipy.ndimage.binary_fill_holes</code></td>
+<td><code>np.array_equal</code></td>
+<td>A. Genedy</td>
+</tr>
+<tr>
+<td>MSE, PSNR, IoU, Dice, RLE (<code>metrics.py</code>)</td>
+<td>hand-worked 3 × 3 arrays</td>
+<td>exact</td>
+<td>A. Genedy / Y. Sameh</td>
+</tr>
+</tbody>
+</table>
+<div class="caption">Table 4. Hand-worked examples printed by the code (<code>verify_hand_worked_*</code>).</div>
+
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>By hand</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSE / PSNR of two 3 × 3 patches differing by 2, −2, 3</td>
+<td>17/9 = 1.889; 10·log10(255²/1.889) = 45.37 dB</td>
+<td>1.889 / 45.37 dB</td>
+</tr>
+<tr>
+<td>IoU / Dice of two 3 × 3 masks (4 pixels each, 3 shared)</td>
+<td>3/5 = 0.600; 6/8 = 0.750</td>
+<td>0.600 / 0.750</td>
+</tr>
+<tr>
+<td>3 × 3 mean of [10 … 90] at the centre; output size (3 − 3 + 2·1)/1 + 1 = 3</td>
+<td>450/9 = 50.0</td>
+<td>50.0</td>
+</tr>
+<tr>
+<td>Sobel Gy at the centre of rows 10 / 50 / 90</td>
+<td>(90+180+90) − (10+20+10) = 320</td>
+<td>320</td>
+</tr>
+<tr>
+<td>Butterworth n = 2 at D = D0 = 2; Gaussian at D = D0</td>
+<td>1/(1+1) = 0.5; e^−0.5 = 0.6065</td>
+<td>0.5 / 0.6065</td>
+</tr>
+<tr>
+<td>Median / alpha-trimmed (d = 2) of {0,10,20,40,50,60,80,90,255}</td>
+<td>50; 350/7 = 50.0</td>
+<td>50 / 50.0</td>
+</tr>
+<tr>
+<td>3 × 3 erosion of a 3 × 3 square</td>
+<td>only the centre survives</td>
+<td>centre only</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Experiments (development set only)</h2>
+<p><code>experiments/run_experiments.py</code> starts every run from one fixed reference, the final configuration
+(<code>configs/pipeline_c.json</code>, development IoU <strong>0.282</strong>), changes one factor, and appends a row to
+<code>experiments/experiment_log.csv</code> (run ID, date, owner, pipeline, stage, method, parameters, seed, time per image,
+metric). The test set is never loaded by this script. 125 runs are logged.</p>
+<div class="caption">Table 5. One-factor-at-a-time tuning (development IoU; final value in bold).</div>
+
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Values → development IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gamma</td>
+<td>0.6 → 0.307 · <strong>0.8 → 0.282</strong> · 1.0 → 0.258</td>
+</tr>
+<tr>
+<td>Smoothing kernel size (spatial Gaussian, σ = 1.5)</td>
+<td>3 → 0.098 · 5 → 0.190 · 7 → 0.233</td>
+</tr>
+<tr>
+<td>Cutoff D0, Butterworth n = 2</td>
+<td>25 → 0.216 · <strong>40 → 0.282</strong> · 65 → 0.142</td>
+</tr>
+<tr>
+<td>Cutoff D0, ideal / Gaussian low-pass</td>
+<td>ideal 0.151 · 0.196 · 0.100 ; Gaussian 0.280 · 0.257 · 0.125</td>
+</tr>
+<tr>
+<td>Butterworth order</td>
+<td>1 → 0.287 · <strong>2 → 0.282</strong> · 4 → 0.251</td>
+</tr>
+<tr>
+<td>Threshold method</td>
+<td>global 127 → 0.183 · Otsu → 0.046 · <strong>adaptive → 0.282</strong></td>
+</tr>
+<tr>
+<td>Adaptive offset C / window</td>
+<td>C 2 → 0.101 · <strong>4 → 0.282</strong> · 6 → 0.282 ; window 11 → 0.239 · <strong>17 → 0.282</strong> · 25 → 0.191</td>
+</tr>
+<tr>
+<td>Closing SE size × shape</td>
+<td>rect 0.280 / 0.274 / 0.248 · <strong>ellipse 0.282</strong> / 0.280 / 0.275 · cross 0.282 / 0.283 / 0.282 (3/5/7)</td>
+</tr>
+<tr>
+<td>Minimum object area</td>
+<td>10 → 0.226 · <strong>20 → 0.282</strong> · 40 → 0.351</td>
+</tr>
+</tbody>
+</table>
+<p><img class="fig" src="../experiments/figures/dev_tuning.png" style="width:88%"></p>
+<div class="caption">Fig. 3. (a) Cutoff D0 for three low-pass filters; (b) closing structuring element.</div>
+
+<p><strong>Reading Table 5 honestly.</strong> D0 = 40 is the best Butterworth cutoff, the adaptive threshold beats global and
+Otsu by a wide margin, and the 3 × 3 ellipse is as good as any element. Two factors are not at their development
+optimum: a minimum area of 40 px (0.351) and gamma 0.6 (0.307) are better than the frozen values. The final
+configuration was frozen and evaluated on the test set before this complete sweep was run; we did not change it
+afterwards, because selecting new values now and evaluating again would use the test set twice. These two values
+are the first changes we would make (Section 7).</p>
+<div class="caption">Table 6. Ablation studies, each answering one question with everything else fixed.</div>
+
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result (development IoU)</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 Which enhancement?</td>
+<td>none 0.258 · <strong>gamma 0.282</strong> · gamma + stretch 0.044 · equalization 0.037 · log 0.156</td>
+<td>Global stretching amplifies texture; mild gamma helps (+0.024)</td>
+</tr>
+<tr>
+<td>A2 Spatial vs frequency smoothing</td>
+<td>none 0.034 · mean 5×5 0.223 · Gaussian 5×5 0.190 · median 5×5 0.189 · <strong>Butterworth 0.282</strong> · Gaussian LPF 0.257</td>
+<td>Smoothing is essential; the Butterworth low-pass is best</td>
+</tr>
+<tr>
+<td>A3 Edge detectors vs local threshold</td>
+<td>Roberts 0.084 · Prewitt 0.099 · Sobel 0.098 · Laplacian 0.046 · LoG 0.107 · <strong>adaptive 0.282</strong></td>
+<td>Gradients give double edges and texture responses</td>
+</tr>
+<tr>
+<td>A4 Morphology</td>
+<td>without 0.190 · <strong>closing + area 0.282</strong> · + hole filling 0.276</td>
+<td>Morphology adds +0.092; hole filling hurts slightly</td>
+</tr>
+<tr>
+<td>A5 Order of operations</td>
+<td><strong>close→area 0.282</strong> · area→close 0.283 · open→close 0.280 · close→open 0.276</td>
+<td>Order matters little at 3 × 3</td>
+</tr>
+<tr>
+<td>A6 Proposed fix: shape filter</td>
+<td>elongation ≥ 2 0.311 · ≥ 3 0.333 · ≥ 4 0.341</td>
+<td>Removing compact pores is the largest single gain</td>
+</tr>
+</tbody>
+</table>
+<p><img class="fig" src="../experiments/figures/dev_ablations.png" style="width:92%"></p>
+<div class="caption">Fig. 4. All ablation runs; the dashed line is the final configuration.</div>
+
+<p><strong>Frequency domain.</strong> Fig. 5 shows the spectrum of one development image before and after the three low-pass
+filters at D0 = 40. All three remove the outer, isotropic part of the spectrum, i.e. the fine aggregate grain;
+the crack, which is a wide low-frequency structure across the image, survives. The ideal filter produces visible
+ringing (rings around bright grains and oscillations in the row profile, Fig. 6); the
+Butterworth filter of order 2 has almost none and keeps more contrast than the Gaussian filter of the same D0.
+Compared with the equivalent spatial filters (A2), it gives +0.06 to +0.09 IoU.</p>
+<p><img class="fig" src="../experiments/figures/frequency_spectra.png" style="width:90%"></p>
+<div class="caption">Fig. 5. Spectrum before and after ideal, Butterworth and Gaussian low-pass filters (D0 = 40).</div>
+
+<p><img class="fig" src="../experiments/figures/frequency_ringing.png" style="width:62%"></p>
+<div class="caption">Fig. 6. Ringing: one image row after the ideal, Butterworth and Gaussian low-pass filters.</div>
+
+<p><strong>Restoration study.</strong> To choose filters from evidence, every restoration filter was applied to 6 development
+images degraded with three noise models at two levels (fixed seed 42); MSE and PSNR are in
+<code>experiments/restoration_study.csv</code>.</p>
+<div class="caption">Table 7. PSNR (dB) per noise type, level and filter (6 development images).</div>
+
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>Gauss σ15</th>
+<th>Gauss σ30</th>
+<th>S&amp;P 2 %</th>
+<th>S&amp;P 10 %</th>
+<th>Speckle 0.02</th>
+<th>Speckle 0.08</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unprocessed</td>
+<td>24.60</td>
+<td>18.59</td>
+<td>22.96</td>
+<td>15.91</td>
+<td>22.85</td>
+<td>16.88</td>
+</tr>
+<tr>
+<td>Arithmetic mean 3×3</td>
+<td>29.01</td>
+<td>26.03</td>
+<td>28.33</td>
+<td>24.04</td>
+<td>28.40</td>
+<td>24.92</td>
+</tr>
+<tr>
+<td>Geometric mean 3×3</td>
+<td>28.81</td>
+<td>24.98</td>
+<td>17.46</td>
+<td>11.14</td>
+<td>28.17</td>
+<td>23.44</td>
+</tr>
+<tr>
+<td>Gaussian 5×5, σ = 1</td>
+<td><strong>29.50</strong></td>
+<td>26.88</td>
+<td>28.91</td>
+<td>24.98</td>
+<td><strong>28.99</strong></td>
+<td>25.86</td>
+</tr>
+<tr>
+<td>Median 3×3</td>
+<td>28.16</td>
+<td>24.72</td>
+<td><strong>30.88</strong></td>
+<td><strong>30.42</strong></td>
+<td>27.41</td>
+<td>23.50</td>
+</tr>
+<tr>
+<td>Min / Max 3×3</td>
+<td>18.43 / 18.63</td>
+<td>13.82 / 13.96</td>
+<td>15.79 / 15.83</td>
+<td>10.12 / 10.27</td>
+<td>17.54 / 17.21</td>
+<td>12.48 / 12.34</td>
+</tr>
+<tr>
+<td>Midpoint 3×3</td>
+<td>27.59</td>
+<td>24.19</td>
+<td>20.24</td>
+<td>15.72</td>
+<td>26.82</td>
+<td>22.98</td>
+</tr>
+<tr>
+<td>Alpha-trimmed 3×3, d = 2</td>
+<td>28.93</td>
+<td>25.85</td>
+<td>30.73</td>
+<td>26.77</td>
+<td>28.28</td>
+<td>24.71</td>
+</tr>
+<tr>
+<td>Butterworth LPF D0 = 40</td>
+<td>28.00</td>
+<td><strong>27.24</strong></td>
+<td>27.85</td>
+<td>26.35</td>
+<td>27.88</td>
+<td><strong>26.86</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The median filter wins for impulse noise (+6.4 dB over the mean at 10 %), the Gaussian filter for light Gaussian
+and speckle noise, and the Butterworth low-pass for heavy Gaussian and speckle noise; min, max and the geometric
+mean fail under salt-and-pepper noise. The CrackForest photographs are not impulse-corrupted (Table 1), which is
+why the pipeline uses the low-pass filter and not the median.</p>
+<p><strong>Intermediate images.</strong> Fig. 7 shows every stage on a typical development image (071, IoU 0.282, the
+median). The low-pass filter
+visibly blurs the grain while the crack stays continuous; the adaptive threshold still marks many dark grains
+(over-segmentation); closing joins crack fragments, and the area filter removes most isolated grains but keeps
+pore clusters larger than 20 px — the failure mode analysed in Section 5. On the worst development image
+(057, IoU 0.056, Fig. 8) the crack is fragmented into dots after stage 3 and the area filter deletes most of it:
+lost detail caused by too little contrast after smoothing.</p>
+<p><img class="fig" src="../experiments/figures/dev_stages.png" style="width:92%"></p>
+<div class="caption">Fig. 7. Pipeline C after every stage on a typical development image.</div>
+
+<p><img class="fig" src="../experiments/figures/dev_stages_failure.png" style="width:92%"></p>
+<div class="caption">Fig. 8. The same stages on the worst development image: the crack is lost at stages 2–4.</div>
+
+<p><strong>Robustness.</strong> On the test images with added Gaussian noise (3 levels × seeds 101, 202, 303), the IoU of
+Pipeline C is 0.225 ± 0.001 at σ = 10, 0.122 ± 0.002 at σ = 25 and 0.045 ± 0.000 at σ = 50
+(<code>experiments/robustness_study.csv</code>, Fig. 9). The small standard deviation shows that the result does not
+depend on the noise seed; the large drop at σ ≥ 25 shows that the fixed offset C = 4 is too small once the noise
+exceeds the crack contrast.</p>
+<p><img class="fig" src="../experiments/figures/robustness.png" style="width:50%"></p>
+<div class="caption">Fig. 9. Pipeline C on the test images under Gaussian noise (mean ± std over 3 seeds).</div>
+
+<h2>5. Results and failure analysis (test set, evaluated once)</h2>
+<p><code>python src/evaluate.py</code> reproduces every number in this section from the frozen configurations.</p>
+<div class="caption">Table 8. Held-out test set, 36 images (<code>experiments/test_set_summary.csv</code>; per-image values
+in <code>test_per_image_metrics.csv</code>).</div>
+
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>IoU mean ± std</th>
+<th>Best (image)</th>
+<th>Worst (image)</th>
+<th>Dice</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>Area error</th>
+<th>ms / image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trivial baseline (T = 127)</td>
+<td>0.055 ± 0.069</td>
+<td>0.333 (101)</td>
+<td>0.005 (049)</td>
+<td>0.098</td>
+<td>0.061</td>
+<td>0.773</td>
+<td>37.47 %</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>Simple baseline (Otsu + open)</td>
+<td>0.047 ± 0.048</td>
+<td>0.213 (101)</td>
+<td>0.005 (049)</td>
+<td>0.087</td>
+<td>0.050</td>
+<td>0.717</td>
+<td>26.98 %</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td>Pipeline A</td>
+<td>0.030 ± 0.028</td>
+<td>0.147 (101)</td>
+<td>0.006 (049)</td>
+<td>0.057</td>
+<td>0.031</td>
+<td>0.840</td>
+<td>45.23 %</td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>Pipeline B</td>
+<td>0.171 ± 0.112</td>
+<td>0.460 (080)</td>
+<td>0.010 (042)</td>
+<td>0.278</td>
+<td>0.209</td>
+<td>0.593</td>
+<td>3.44 %</td>
+<td>27.0</td>
+</tr>
+<tr>
+<td><strong>Pipeline C (final)</strong></td>
+<td><strong>0.245 ± 0.137</strong></td>
+<td>0.535 (022)</td>
+<td>0.006 (042)</td>
+<td>0.375</td>
+<td>0.338</td>
+<td>0.568</td>
+<td>1.86 %</td>
+<td>39.0</td>
+</tr>
+</tbody>
+</table>
+<p><img class="fig" src="../experiments/figures/test_iou.png" style="width:80%"></p>
+<div class="caption">Fig. 10. Test IoU: (a) mean ± std, (b) distribution over the 36 images.</div>
+
+<p>Pipeline C improves the IoU by +0.19 over the trivial baseline (4.4×) and cuts the crack-area error from 37.5 %
+to 1.9 %. <strong>Pipeline A is worse than both baselines.</strong> This is a finding, not an error: stretching the whole
+histogram before a global threshold enlarges the texture and the shading together, so Otsu selects an even larger
+dark region (recall 0.84, precision 0.03). It confirms that the problem is local, which Pipelines B and C address.
+Per-image measurements and decisions are in <code>experiments/test_measurements_pipeline_c.csv</code> (count, area %,
+largest bounding box, longest component, decision). Applying the same decision rule to the ground-truth masks
+gives FAIL for all 36 test images; Pipeline C agrees on 30 of 36 (83 %) and answers MONITOR on the other 6 —
+under-measured cracks, never a false PASS. Because CrackForest contains no crack-free image, the PASS class is
+not tested; this is a limitation of the dataset.</p>
+<p><strong>Failure analysis.</strong> The 20 worst test images were inspected with the image after every stage
+(<code>experiments/failures/</code>, Fig. 11). Each one was assigned to a category by a measured rule: recall &lt; 0.35 means
+missed cracks; otherwise an illumination range ≥ 35 gray levels means shading; otherwise texture.</p>
+<div class="caption">Table 9. Failure categories of the 20 worst test images (<code>failure_analysis.csv</code>).</div>
+
+<table>
+<thead>
+<tr>
+<th>Category (count)</th>
+<th>Examples (IoU)</th>
+<th>Why it fails</th>
+<th>Stage</th>
+<th>Proposed fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C. Pores and aggregate texture, false positives (9)</strong></td>
+<td>118 (0.10), 105 (0.10), 103 (0.15)</td>
+<td>dark grains pass the threshold; closing merges them into blobs &gt; 20 px</td>
+<td>3 + 4</td>
+<td>keep only elongated components (shape filter)</td>
+</tr>
+<tr>
+<td>A. Missed low-contrast cracks, false negatives (7)</td>
+<td>042 (0.01), 049 (0.07), 072 (0.15)</td>
+<td>crack only a few gray levels darker; after smoothing it is below C = 4</td>
+<td>2 + 3</td>
+<td>line-shaped detector, or smaller C for elongated parts</td>
+</tr>
+<tr>
+<td>B. Shading and coarse texture, false positives (4)</td>
+<td>052 (0.05), 021 (0.15), 024 (0.18)</td>
+<td>dark regions larger than the 17 × 17 window</td>
+<td>3</td>
+<td>background flattening before thresholding</td>
+</tr>
+</tbody>
+</table>
+<p>The most common failure is category C, caused by stages 3 and 4. We implemented the proposed fix
+(<code>remove_compact_objects_numpy</code>: keep a component only if the ratio of its principal axes is at least r) and
+tested it on the development set (A6): r = 4 raises the development IoU from 0.282 to 0.341. It is not part of
+the frozen pipeline, so the test numbers above do not include it.</p>
+<p><img class="fig" src="../experiments/failures/worst_04_118.png" style="width:95%"></p>
+<div class="caption">Fig. 11. Test image 118 (category C) after every stage: the crack is found (recall 0.69) but
+pore clusters survive the area filter.</div>
+
+<h2>6. Deployment: runnable pipeline and demo</h2>
+<p><code>python src/run_pipeline.py --image &lt;raw image&gt;</code> loads any image, runs Pipeline C with <code>configs/pipeline_c.json</code>,
+prints the time of every stage, the measurements and the decision, and saves a six-panel figure. The Streamlit
+app (<code>app/app.py</code>, deployed publicly) shows every stage for a dataset image or an uploaded photograph, starts from
+the same configuration and lets the user change the main parameters. Mean time per test image is
+<strong>38.9 ms</strong> on a laptop CPU (Intel Core i5-8279U, 2.4 GHz; times vary by a few ms between runs): gamma 3.4 ms,
+Butterworth filter 19.1 ms, adaptive threshold 10.3 ms, morphology 5.3 ms, measurement 0.8 ms (<code>test_timing_compression_pipeline_c.csv</code>); the whole test set takes
+about 1.5 s, far below the 10-minute limit. <strong>Bonus work:</strong> (1) public Streamlit demo; (2) 17 unit tests run by
+GitHub Actions on every push; (3) lossless run-length coding of the final masks (<code>src/metrics.py</code>), exact
+round-trip, mean compression ratio <strong>63×</strong> over the 36 test masks relative to uint8 storage (range 11–330×;
+7.9× relative to 1 bit per pixel).</p>
+<h2>7. Limitations, ethics and future work</h2>
+<p>The pipeline sees only visible surface cracks, and its IoU (0.245) is far from what a trained model would reach;
+it is a screening aid for a course project, not a certified inspection tool, and every FAIL must be checked by
+an engineer. The dataset has only 36 test images and no crack-free images, so the PASS decision is untested. The
+fixed offset C makes the result sensitive to noise above σ ≈ 25. <strong>Future work:</strong> the two better development
+values (minimum area 40, gamma 0.6) and the shape filter of A6, followed by a new evaluation on a second dataset,
+not on this test set; background flattening for shaded images; a second dataset to test generalization.
+<strong>AI disclosure:</strong> AI coding assistants were used for debugging, for the Streamlit deployment (headless
+OpenCV), and to review the repository against the specification; that review led to the configuration loading in
+<code>src/pipeline.py</code>, the restructured experiment script, the added library tests, the failure-category rule, and the
+rewriting of this report from the repository outputs. Every member is examined on the code of their work package.</p>
+<h2>8. Team contributions</h2>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Work package</th>
+<th>Files</th>
+<th>Experiments run (<code>experiment_log.csv</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Youssef Sameh</td>
+<td>Baselines, test evaluation, Streamlit app and deployment</td>
+<td><code>src/evaluate.py</code>, <code>app/app.py</code>, <code>configs/baseline_*.json</code></td>
+<td>reference run, test evaluation, robustness (3 levels × 3 seeds)</td>
+</tr>
+<tr>
+<td>Mostafa Khateb</td>
+<td>Spatial enhancement</td>
+<td><code>src/enhancement.py</code></td>
+<td>gamma, kernel size, ablation A1</td>
+</tr>
+<tr>
+<td>Saher Rasmy</td>
+<td>Restoration and frequency domain</td>
+<td><code>src/restoration.py</code>, <code>src/frequency.py</code></td>
+<td>D0 × 3 filters, order, A2, restoration study</td>
+</tr>
+<tr>
+<td>Amin Elsayed</td>
+<td>Segmentation</td>
+<td><code>src/segmentation.py</code></td>
+<td>threshold method, C, window, A3 (edge detectors)</td>
+</tr>
+<tr>
+<td>Ahmed Genedy</td>
+<td>Morphology, data, metrics, pipeline integration</td>
+<td><code>src/morphology.py</code>, <code>src/data.py</code>, <code>src/metrics.py</code>, <code>src/pipeline.py</code>, <code>src/run_pipeline.py</code></td>
+<td>SE size × shape, minimum area, A4, A5, A6, failure analysis</td>
+</tr>
+</tbody>
+</table>
+<h2>References</h2>
+<ol>
+<li>R. C. Gonzalez and R. E. Woods, <em>Digital Image Processing</em>, 4th ed. Pearson, 2018.</li>
+<li>Y. Shi, L. Cui, Z. Qi, F. Meng and Z. Chen, "Automatic road crack detection using random structured forests," <em>IEEE Trans. Intelligent Transportation Systems</em>, vol. 17, no. 12, pp. 3434–3445, 2016 (CrackForest Dataset).</li>
+<li>N. Otsu, "A threshold selection method from gray-level histograms," <em>IEEE Trans. Systems, Man, and Cybernetics</em>, vol. 9, no. 1, pp. 62–66, 1979.</li>
+<li>J. Serra, <em>Image Analysis and Mathematical Morphology</em>. Academic Press, 1982.</li>
+<li>J. Immerkær, "Fast noise variance estimation," <em>Computer Vision and Image Understanding</em>, vol. 64, no. 2, pp. 300–302, 1996.</li>
+<li>G. Bradski, "The OpenCV Library," <em>Dr. Dobb's Journal of Software Tools</em>, 2000; S. van der Walt et al., "scikit-image," <em>PeerJ</em>, 2014.</li>
+</ol></body></html>

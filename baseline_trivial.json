@@ -1,0 +1,6 @@
+{
+  "name": "baseline_trivial",
+  "description": "Trivial baseline: fixed global threshold of 127 on the raw grayscale image (dark pixels -> crack).",
+  "thresh": 127,
+  "invert": true
+}

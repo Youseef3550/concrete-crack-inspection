@@ -1,0 +1,21 @@
+{
+  "name": "pipeline_c",
+  "description": "Final pipeline. Every method and parameter used for the reported test-set numbers. Stage 1 gamma; stage 2 Butterworth low-pass; stage 3 adaptive Gaussian threshold; stage 4 elliptical closing + small-object removal; stage 5 connected components + PASS/MONITOR/FAIL rule.",
+  "enhancement": "gamma",
+  "gamma": 0.8,
+  "smoothing": "butterworth",
+  "d0": 40.0,
+  "order": 2,
+  "threshold": "adaptive_gaussian",
+  "block_size": 17,
+  "c": 4.0,
+  "morphology": true,
+  "morph_order": "close_then_area",
+  "closing_shape": "ellipse",
+  "closing_ksize": 3,
+  "min_object_area": 20,
+  "hole_filling": false,
+  "safe_thresh_pct": 0.20,
+  "critical_thresh_pct": 1.20,
+  "max_crack_length_limit": 200
+}

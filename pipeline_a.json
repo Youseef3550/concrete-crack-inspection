@@ -1,0 +1,7 @@
+{
+  "name": "pipeline_a",
+  "description": "Pipeline A: power-law gamma + linear contrast stretch [r_min, r_max] -> [0, 255], then global Otsu threshold.",
+  "gamma": 0.8,
+  "r_min": 20,
+  "r_max": 230
+}

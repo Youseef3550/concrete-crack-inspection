@@ -1,0 +1,7 @@
+{
+  "name": "baseline_simple",
+  "description": "Simple baseline: Otsu threshold followed by one 3x3 rectangular opening.",
+  "invert": true,
+  "opening_ksize": 3,
+  "opening_shape": "rect"
+}

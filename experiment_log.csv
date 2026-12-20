@@ -1,0 +1,126 @@
+run_id,date,author,pipeline,stage,method,parameters,random_seed,processing_time_ms,metric_name,metric_value
+RUN_0001,2026-12-21,Youssef Sameh (Baselines & Evaluation),Pipeline C,Reference,Final configuration,{'config': 'configs/pipeline_c.json'},42,46.05,Dev Mean IoU,0.282
+RUN_0002,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Enhancement,Power-law gamma,{'gamma': 0.6},42,42.28,Dev Mean IoU,0.3073
+RUN_0003,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Enhancement,Power-law gamma,{'gamma': 0.8},42,45.42,Dev Mean IoU,0.282
+RUN_0004,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Enhancement,Power-law gamma,{'gamma': 1.0},42,42.55,Dev Mean IoU,0.2584
+RUN_0005,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Smoothing kernel size,Spatial Gaussian,"{'smoothing': 'spatial_gaussian', 'spatial_sigma': 1.5, 'spatial_ksize': 3}",42,49.54,Dev Mean IoU,0.0981
+RUN_0006,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Smoothing kernel size,Spatial Gaussian,"{'smoothing': 'spatial_gaussian', 'spatial_sigma': 1.5, 'spatial_ksize': 5}",42,35.82,Dev Mean IoU,0.19
+RUN_0007,2026-12-21,Mostafa Khateb (Enhancement),Pipeline C,Smoothing kernel size,Spatial Gaussian,"{'smoothing': 'spatial_gaussian', 'spatial_sigma': 1.5, 'spatial_ksize': 7}",42,38.08,Dev Mean IoU,0.2329
+RUN_0008,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,butterworth low-pass,"{'smoothing': 'butterworth', 'd0': 25.0}",42,36.58,Dev Mean IoU,0.2157
+RUN_0009,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,butterworth low-pass,"{'smoothing': 'butterworth', 'd0': 40.0}",42,39.2,Dev Mean IoU,0.282
+RUN_0010,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,butterworth low-pass,"{'smoothing': 'butterworth', 'd0': 65.0}",42,57.15,Dev Mean IoU,0.142
+RUN_0011,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,ideal low-pass,"{'smoothing': 'ideal', 'd0': 25.0}",42,32.98,Dev Mean IoU,0.1511
+RUN_0012,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,ideal low-pass,"{'smoothing': 'ideal', 'd0': 40.0}",42,41.1,Dev Mean IoU,0.196
+RUN_0013,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,ideal low-pass,"{'smoothing': 'ideal', 'd0': 65.0}",42,66.55,Dev Mean IoU,0.0998
+RUN_0014,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,gaussian_freq low-pass,"{'smoothing': 'gaussian_freq', 'd0': 25.0}",42,38.15,Dev Mean IoU,0.2799
+RUN_0015,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,gaussian_freq low-pass,"{'smoothing': 'gaussian_freq', 'd0': 40.0}",42,42.07,Dev Mean IoU,0.2572
+RUN_0016,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Frequency cutoff,gaussian_freq low-pass,"{'smoothing': 'gaussian_freq', 'd0': 65.0}",42,63.02,Dev Mean IoU,0.1245
+RUN_0017,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Butterworth order,Butterworth low-pass,{'order': 1},42,42.76,Dev Mean IoU,0.2869
+RUN_0018,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Butterworth order,Butterworth low-pass,{'order': 2},42,48.98,Dev Mean IoU,0.282
+RUN_0019,2026-12-21,Saher Rasmy (Restoration & Frequency),Pipeline C,Butterworth order,Butterworth low-pass,{'order': 4},42,41.59,Dev Mean IoU,0.2514
+RUN_0020,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Threshold method,Threshold,{'threshold': 'global'},42,25.72,Dev Mean IoU,0.1828
+RUN_0021,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Threshold method,Threshold,{'threshold': 'otsu'},42,40.89,Dev Mean IoU,0.046
+RUN_0022,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Threshold method,Threshold,{'threshold': 'adaptive_gaussian'},42,42.32,Dev Mean IoU,0.282
+RUN_0023,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive offset,Adaptive Gaussian,{'c': 2.0},42,70.66,Dev Mean IoU,0.1013
+RUN_0024,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive offset,Adaptive Gaussian,{'c': 4.0},42,41.55,Dev Mean IoU,0.282
+RUN_0025,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive offset,Adaptive Gaussian,{'c': 6.0},42,36.98,Dev Mean IoU,0.2824
+RUN_0026,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive window,Adaptive Gaussian,{'block_size': 11},42,34.5,Dev Mean IoU,0.2388
+RUN_0027,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive window,Adaptive Gaussian,{'block_size': 17},42,40.13,Dev Mean IoU,0.282
+RUN_0028,2026-12-21,Amin Elsayed (Segmentation),Pipeline C,Adaptive window,Adaptive Gaussian,{'block_size': 25},42,49.1,Dev Mean IoU,0.1906
+RUN_0029,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing rect,"{'closing_shape': 'rect', 'closing_ksize': 3}",42,40.17,Dev Mean IoU,0.2802
+RUN_0030,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing rect,"{'closing_shape': 'rect', 'closing_ksize': 5}",42,40.24,Dev Mean IoU,0.2738
+RUN_0031,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing rect,"{'closing_shape': 'rect', 'closing_ksize': 7}",42,38.84,Dev Mean IoU,0.2478
+RUN_0032,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing ellipse,"{'closing_shape': 'ellipse', 'closing_ksize': 3}",42,40.08,Dev Mean IoU,0.282
+RUN_0033,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing ellipse,"{'closing_shape': 'ellipse', 'closing_ksize': 5}",42,37.79,Dev Mean IoU,0.28
+RUN_0034,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing ellipse,"{'closing_shape': 'ellipse', 'closing_ksize': 7}",42,38.1,Dev Mean IoU,0.2747
+RUN_0035,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing cross,"{'closing_shape': 'cross', 'closing_ksize': 3}",42,37.85,Dev Mean IoU,0.282
+RUN_0036,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing cross,"{'closing_shape': 'cross', 'closing_ksize': 5}",42,37.67,Dev Mean IoU,0.2826
+RUN_0037,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Closing SE,Closing cross,"{'closing_shape': 'cross', 'closing_ksize': 7}",42,37.69,Dev Mean IoU,0.2817
+RUN_0038,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Minimum object area,Area filter,{'min_object_area': 10},42,44.22,Dev Mean IoU,0.2256
+RUN_0039,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Minimum object area,Area filter,{'min_object_area': 20},42,37.39,Dev Mean IoU,0.282
+RUN_0040,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",Pipeline C,Minimum object area,Area filter,{'min_object_area': 40},42,34.33,Dev Mean IoU,0.3509
+RUN_0041,2026-12-21,Mostafa Khateb (Enhancement),A1 Enhancement,Ablation,none,{'enhancement': 'none'},42,35.86,Dev Mean IoU,0.2584
+RUN_0042,2026-12-21,Mostafa Khateb (Enhancement),A1 Enhancement,Ablation,gamma 0.8 (final),{},42,37.6,Dev Mean IoU,0.282
+RUN_0043,2026-12-21,Mostafa Khateb (Enhancement),A1 Enhancement,Ablation,gamma + 2-98% stretch,{'enhancement': 'gamma_stretch'},42,59.49,Dev Mean IoU,0.0436
+RUN_0044,2026-12-21,Mostafa Khateb (Enhancement),A1 Enhancement,Ablation,histogram equalization,{'enhancement': 'hist_eq'},42,53.25,Dev Mean IoU,0.0372
+RUN_0045,2026-12-21,Mostafa Khateb (Enhancement),A1 Enhancement,Ablation,log transform,{'enhancement': 'log'},42,32.01,Dev Mean IoU,0.1564
+RUN_0046,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,no smoothing,{'smoothing': 'none'},42,26.04,Dev Mean IoU,0.0336
+RUN_0047,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,spatial_mean 5x5,"{'smoothing': 'spatial_mean', 'spatial_ksize': 5, 'spatial_sigma': 1.5}",42,26.88,Dev Mean IoU,0.2229
+RUN_0048,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,spatial_gaussian 5x5,"{'smoothing': 'spatial_gaussian', 'spatial_ksize': 5, 'spatial_sigma': 1.5}",42,31.65,Dev Mean IoU,0.19
+RUN_0049,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,spatial_median 5x5,"{'smoothing': 'spatial_median', 'spatial_ksize': 5, 'spatial_sigma': 1.5}",42,24.63,Dev Mean IoU,0.1892
+RUN_0050,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,Butterworth D0=40 (final),{},42,36.04,Dev Mean IoU,0.282
+RUN_0051,2026-12-21,Saher Rasmy (Restoration & Frequency),A2 Spatial vs frequency smoothing,Ablation,Gaussian freq D0=40,{'smoothing': 'gaussian_freq'},42,36.55,Dev Mean IoU,0.2572
+RUN_0052,2026-12-21,Amin Elsayed (Segmentation),A3 Edge detector vs threshold,Ablation,Roberts magnitude + Otsu,"{'detector': 'Roberts', 'threshold': 'otsu'}",42,38.75,Dev Mean IoU,0.0844
+RUN_0053,2026-12-21,Amin Elsayed (Segmentation),A3 Edge detector vs threshold,Ablation,Prewitt magnitude + Otsu,"{'detector': 'Prewitt', 'threshold': 'otsu'}",42,41.93,Dev Mean IoU,0.0986
+RUN_0054,2026-12-21,Amin Elsayed (Segmentation),A3 Edge detector vs threshold,Ablation,Sobel magnitude + Otsu,"{'detector': 'Sobel', 'threshold': 'otsu'}",42,39.66,Dev Mean IoU,0.0982
+RUN_0055,2026-12-21,Amin Elsayed (Segmentation),A3 Edge detector vs threshold,Ablation,Laplacian magnitude + Otsu,"{'detector': 'Laplacian', 'threshold': 'otsu'}",42,57.52,Dev Mean IoU,0.0459
+RUN_0056,2026-12-21,Amin Elsayed (Segmentation),A3 Edge detector vs threshold,Ablation,LoG magnitude + Otsu,"{'detector': 'LoG', 'threshold': 'otsu'}",42,65.23,Dev Mean IoU,0.1073
+RUN_0057,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A4 Morphology,Ablation,without morphology,{'morphology': False},42,31.6,Dev Mean IoU,0.1905
+RUN_0058,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A4 Morphology,Ablation,closing + area filter (final),{},42,36.97,Dev Mean IoU,0.282
+RUN_0059,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A4 Morphology,Ablation,+ hole filling,{'hole_filling': True},42,73.99,Dev Mean IoU,0.2763
+RUN_0060,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A5 Order of operations,Ablation,area filter then closing,{'morph_order': 'area_then_close'},42,34.99,Dev Mean IoU,0.2835
+RUN_0061,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A5 Order of operations,Ablation,open then close,{'morph_order': 'open_then_close'},42,34.46,Dev Mean IoU,0.2798
+RUN_0062,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A5 Order of operations,Ablation,close then open,{'morph_order': 'close_then_open'},42,34.27,Dev Mean IoU,0.2756
+RUN_0063,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A6 Failure fix: shape filter,Ablation,Final + elongation filter,{'min_elongation': 2.0},42,67.39,Dev Mean IoU,0.3108
+RUN_0064,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A6 Failure fix: shape filter,Ablation,Final + elongation filter,{'min_elongation': 3.0},42,67.09,Dev Mean IoU,0.3334
+RUN_0065,2026-12-21,"Ahmed Genedy (Morphology, Data & Pipeline)",A6 Failure fix: shape filter,Ablation,Final + elongation filter,{'min_elongation': 4.0},42,65.8,Dev Mean IoU,0.3412
+RUN_0066,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Unprocessed', 'images': 6}",42,0.62,Dev PSNR (dB),24.6013
+RUN_0067,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,786.83,Dev PSNR (dB),29.0074
+RUN_0068,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Geometric mean 3x3', 'images': 6}",42,924.7,Dev PSNR (dB),28.8141
+RUN_0069,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,5.76,Dev PSNR (dB),29.4966
+RUN_0070,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Median 3x3', 'images': 6}",42,2199.27,Dev PSNR (dB),28.165
+RUN_0071,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Min 3x3', 'images': 6}",42,603.64,Dev PSNR (dB),18.432
+RUN_0072,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Max 3x3', 'images': 6}",42,601.91,Dev PSNR (dB),18.6339
+RUN_0073,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Midpoint 3x3', 'images': 6}",42,1122.47,Dev PSNR (dB),27.5894
+RUN_0074,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1196.54,Dev PSNR (dB),28.9251
+RUN_0075,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Gaussian', 'level': 'sigma=15', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,14.92,Dev PSNR (dB),27.998
+RUN_0076,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Unprocessed', 'images': 6}",42,0.62,Dev PSNR (dB),18.5898
+RUN_0077,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,781.95,Dev PSNR (dB),26.0265
+RUN_0078,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Geometric mean 3x3', 'images': 6}",42,925.21,Dev PSNR (dB),24.9847
+RUN_0079,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,6.5,Dev PSNR (dB),26.879
+RUN_0080,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Median 3x3', 'images': 6}",42,2250.2,Dev PSNR (dB),24.7236
+RUN_0081,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Min 3x3', 'images': 6}",42,600.7,Dev PSNR (dB),13.8158
+RUN_0082,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Max 3x3', 'images': 6}",42,632.81,Dev PSNR (dB),13.9626
+RUN_0083,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Midpoint 3x3', 'images': 6}",42,1142.12,Dev PSNR (dB),24.1886
+RUN_0084,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1211.51,Dev PSNR (dB),25.8467
+RUN_0085,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Gaussian', 'level': 'sigma=30', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,14.34,Dev PSNR (dB),27.2381
+RUN_0086,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Unprocessed', 'images': 6}",42,0.75,Dev PSNR (dB),22.9588
+RUN_0087,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,783.9,Dev PSNR (dB),28.3309
+RUN_0088,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Geometric mean 3x3', 'images': 6}",42,926.17,Dev PSNR (dB),17.4578
+RUN_0089,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,5.73,Dev PSNR (dB),28.9088
+RUN_0090,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Median 3x3', 'images': 6}",42,2192.18,Dev PSNR (dB),30.8781
+RUN_0091,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Min 3x3', 'images': 6}",42,600.13,Dev PSNR (dB),15.7909
+RUN_0092,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Max 3x3', 'images': 6}",42,599.46,Dev PSNR (dB),15.8269
+RUN_0093,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Midpoint 3x3', 'images': 6}",42,1122.65,Dev PSNR (dB),20.2435
+RUN_0094,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1196.55,Dev PSNR (dB),30.7304
+RUN_0095,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Salt-and-pepper', 'level': 'p=2%', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,14.5,Dev PSNR (dB),27.8532
+RUN_0096,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Unprocessed', 'images': 6}",42,0.76,Dev PSNR (dB),15.9127
+RUN_0097,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,784.68,Dev PSNR (dB),24.0386
+RUN_0098,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Geometric mean 3x3', 'images': 6}",42,929.64,Dev PSNR (dB),11.1446
+RUN_0099,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,5.61,Dev PSNR (dB),24.9796
+RUN_0100,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Median 3x3', 'images': 6}",42,2183.68,Dev PSNR (dB),30.4242
+RUN_0101,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Min 3x3', 'images': 6}",42,601.54,Dev PSNR (dB),10.1167
+RUN_0102,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Max 3x3', 'images': 6}",42,653.03,Dev PSNR (dB),10.272
+RUN_0103,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Midpoint 3x3', 'images': 6}",42,1248.92,Dev PSNR (dB),15.7181
+RUN_0104,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1297.48,Dev PSNR (dB),26.771
+RUN_0105,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Salt-and-pepper', 'level': 'p=10%', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,16.11,Dev PSNR (dB),26.3548
+RUN_0106,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Unprocessed', 'images': 6}",42,1.15,Dev PSNR (dB),22.8516
+RUN_0107,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,1109.89,Dev PSNR (dB),28.4034
+RUN_0108,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Geometric mean 3x3', 'images': 6}",42,1223.23,Dev PSNR (dB),28.1653
+RUN_0109,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,5.91,Dev PSNR (dB),28.9877
+RUN_0110,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Median 3x3', 'images': 6}",42,2203.86,Dev PSNR (dB),27.4077
+RUN_0111,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Min 3x3', 'images': 6}",42,598.96,Dev PSNR (dB),17.544
+RUN_0112,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Max 3x3', 'images': 6}",42,601.36,Dev PSNR (dB),17.2097
+RUN_0113,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Midpoint 3x3', 'images': 6}",42,1132.4,Dev PSNR (dB),26.816
+RUN_0114,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1190.24,Dev PSNR (dB),28.2848
+RUN_0115,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Speckle', 'level': 'var=0.02', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,16.22,Dev PSNR (dB),27.8789
+RUN_0116,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Unprocessed,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Unprocessed', 'images': 6}",42,0.68,Dev PSNR (dB),16.8805
+RUN_0117,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Arithmetic mean 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Arithmetic mean 3x3', 'images': 6}",42,772.95,Dev PSNR (dB),24.9204
+RUN_0118,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Geometric mean 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Geometric mean 3x3', 'images': 6}",42,932.72,Dev PSNR (dB),23.4438
+RUN_0119,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Gaussian 5x5 s=1,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Gaussian 5x5 s=1', 'images': 6}",42,5.84,Dev PSNR (dB),25.863
+RUN_0120,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Median 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Median 3x3', 'images': 6}",42,2172.05,Dev PSNR (dB),23.4999
+RUN_0121,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Min 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Min 3x3', 'images': 6}",42,595.86,Dev PSNR (dB),12.4762
+RUN_0122,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Max 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Max 3x3', 'images': 6}",42,600.61,Dev PSNR (dB),12.3437
+RUN_0123,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Midpoint 3x3,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Midpoint 3x3', 'images': 6}",42,1107.78,Dev PSNR (dB),22.9804
+RUN_0124,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Alpha-trimmed 3x3 d=2,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Alpha-trimmed 3x3 d=2', 'images': 6}",42,1265.78,Dev PSNR (dB),24.7118
+RUN_0125,2026-12-21,Saher Rasmy (Restoration & Frequency),Restoration study,Restoration,Butterworth LPF D0=40,"{'noise': 'Speckle', 'level': 'var=0.08', 'filter': 'Butterworth LPF D0=40', 'images': 6}",42,14.19,Dev PSNR (dB),26.8612

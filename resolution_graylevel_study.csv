@@ -1,0 +1,10 @@
+study,setting,dev_iou,relative_to_native_%
+gray levels,8 bit (256 levels),0.2820102863657458,100.0
+gray levels,6 bit (64 levels),0.2828600806685534,100.3
+gray levels,5 bit (32 levels),0.2797464976828534,99.2
+gray levels,4 bit (16 levels),0.2771629635150868,98.3
+gray levels,3 bit (8 levels),0.22450245943684813,79.6
+gray levels,2 bit (4 levels),0.09413931389664418,33.4
+resolution,1/1 (480 x 320),0.2820102863657458,100.0
+resolution,1/2 (240 x 160),0.28189733519321664,100.0
+resolution,1/4 (120 x 80),0.24034552362812844,85.2

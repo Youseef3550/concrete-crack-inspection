@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Crack detection — slides</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #18202e; }
+section { width: 1280px; height: 720px; box-sizing: border-box; padding: 38px 60px 30px 60px;
+          page-break-after: always; position: relative; overflow: hidden; }
+h1 { font-size: 34px; margin: 0 0 4px 0; color: #1f3a68; }
+.spk { font-size: 15px; color: #777; margin-bottom: 14px; }
+.num { position: absolute; right: 30px; bottom: 18px; font-size: 13px; color: #999; }
+ul { font-size: 21px; line-height: 1.45; margin: 6px 0; padding-left: 26px; }
+img { display: block; margin: 6px auto; max-width: 100%; }
+table { border-collapse: collapse; font-size: 18px; margin: 8px auto; }
+th, td { border: 1px solid #b7c0cf; padding: 5px 10px; text-align: left; }
+th { background: #e4e9f2; }
+.team td, .team th { font-size: 19px; }
+.sub { font-size: 20px; color: #555; } .big { font-size: 24px; text-align: center; margin-top: 18px; }
+.note { font-size: 16px; color: #444; text-align: center; }
+.two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: center; }
+.two.r { grid-template-columns: 0.75fr 1.6fr; } .two img { width: 100%; height: auto; }
+.two ul { font-size: 19px; }
+.pipe { display: flex; margin: 4px 0 8px 0; font-size: 16px; }
+.blk { flex: 1; border: 2px solid #1f3a68; border-radius: 6px; background: #eef2f8; padding: 8px;
+       text-align: center; } .blk.dark { background: #1f3a68; color: white; }
+.arr { min-width: 60px; text-align: center; font-size: 13px; color: #1f3a68; align-self: center; }
+.arr::after { content: "\2192"; display: block; font-size: 22px; }
+</style></head><body>
+<section><h1>Concrete Surface Crack Detection and Structural Health Assessment</h1><div class='spk'>Speaker: Youssef Sameh (all)</div><p class="sub">Classical image processing only — no learned model · CSE281 · Alamein International University</p>
+<table class="team"><tr><th>Member</th><th>Work package</th></tr>
+<tr><td>Youssef Sameh</td><td>Baselines, test evaluation, Streamlit app &amp; deployment</td></tr>
+<tr><td>Mostafa Khateb</td><td>Spatial enhancement</td></tr>
+<tr><td>Saher Rasmy</td><td>Restoration &amp; frequency domain</td></tr>
+<tr><td>Amin Elsayed</td><td>Segmentation</td></tr>
+<tr><td>Ahmed Genedy</td><td>Morphology, data, metrics, pipeline integration</td></tr></table>
+<p class="big">Test IoU <b>0.245</b> vs 0.055 trivial baseline · area error 37.5 % → 1.9 % · 39 ms / image</p><div class='num'>1 / 10</div></section>
+<section><h1>Problem, data and metric</h1><div class='spk'>Speaker: Youssef Sameh</div><ul><li><b>Input:</b> 480 × 320 photo of concrete / pavement → <b>output:</b> crack mask, count, area %, longest crack, PASS / MONITOR / FAIL</li>
+<li><b>Data:</b> CrackForest, 118 real images with pixel masks · split once (seed 42): 82 dev / 36 test · test used once</li>
+<li><b>Mess:</b> low contrast (std ≈ 14 gray levels), shading (illumination range up to 42), pores and gravel texture</li>
+<li><b>Cost:</b> missed crack = safety risk · false crack = wasted site visit</li>
+<li><b>Metric:</b> cracks = 1.65 % of pixels → an empty mask is 98 % “accurate” → we use <b>IoU = TP / (TP + FP + FN)</b></li>
+<li><b>Reduction study</b> (dev IoU of the final pipeline):</li></ul>
+<table><tr><th>Gray levels</th><th>8 bit</th><th>6 bit</th><th>5 bit</th><th>4 bit</th><th>3 bit</th><th>2 bit</th></tr>
+<tr><td>Dev IoU</td><td>0.282</td><td>0.283</td><td>0.280</td><td><b>0.277</b></td><td>0.225</td><td>0.094</td></tr>
+<tr><th>Resolution</th><th>480×320</th><th>240×160</th><th>120×80</th><td colspan="3"></td></tr>
+<tr><td>Dev IoU</td><td>0.282</td><td><b>0.282</b></td><td>0.240</td><td colspan="3"></td></tr></table>
+<p class="note">The task still works at 4 bits and at half resolution.</p><div class='num'>2 / 10</div></section>
+<section><h1>Pipeline C: five stages</h1><div class='spk'>Speaker: Ahmed Genedy</div><div class="pipe"><div class="blk">Gamma 0.8</div><div class="arr">uint8</div><div class="blk">Butterworth LPF<br>D0 = 40, n = 2</div><div class="arr">uint8</div><div class="blk">Adaptive Gaussian<br>17 × 17, C = 4</div><div class="arr">{0,255}</div><div class="blk">Ellipse 3×3 closing<br>+ area ≥ 20 px</div><div class="arr">{0,255}</div><div class="blk dark">8-CCA measure<br>→ decision</div></div>
+<img src="../experiments/figures/dev_stages.png" style="height:62%">
+<p class="note">A = gamma + stretch + Otsu · B = gamma + Butterworth + adaptive · C = B + morphology + measurement. All values in <code>configs/pipeline_c.json</code>.</p><div class='num'>3 / 10</div></section>
+<section><h1>Enhancement — what helps and what hurts</h1><div class='spk'>Speaker: Mostafa Khateb</div><img src="../experiments/figures/enhancement_histograms.png" style="height:56%">
+<ul><li>Gamma 0.8 → dev IoU 0.282 (none: 0.258) · gamma + stretch 0.044 · equalization 0.037</li>
+<li>Global stretching amplifies texture <b>and</b> crack together → explains why Pipeline A is worse than the baselines</li></ul><div class='num'>4 / 10</div></section>
+<section><h1>Frequency domain and restoration</h1><div class='spk'>Speaker: Saher Rasmy</div><div class="two"><img src="../experiments/figures/frequency_spectra.png"><div><ul>
+<li>No periodic peaks → smooth low-pass, not notch</li>
+<li>D0 = 25 / 40 / 65 → 0.216 / <b>0.282</b> / 0.142</li>
+<li>Ideal LPF rings; Butterworth beats spatial mean / Gaussian / median (0.19–0.22)</li>
+<li>PSNR study: median wins on salt &amp; pepper (30.4 dB vs 24.0 mean at 10 %), Gaussian on light noise</li></ul></div></div>
+<img src="../experiments/figures/restoration_psnr.png" style="height:38%"><div class='num'>5 / 10</div></section>
+<section><h1>Segmentation: local beats global</h1><div class='spk'>Speaker: Amin Elsayed</div><ul><li>Threshold: global 127 → 0.183 · Otsu → 0.046 · <b>adaptive → 0.282</b></li>
+<li>Window 11 / 17 / 25 → 0.239 / <b>0.282</b> / 0.191 · offset C = 2 marks texture everywhere (0.101)</li>
+<li>Edge detectors + Otsu: Roberts 0.084 · Prewitt 0.099 · Sobel 0.098 · Laplacian 0.046 · LoG 0.107 (double edges, texture)</li></ul>
+<img src="../experiments/figures/dev_ablations.png" style="height:52%"><div class='num'>6 / 10</div></section>
+<section><h1>Morphology, measurement and the decision</h1><div class='spk'>Speaker: Ahmed Genedy</div><ul><li>Without morphology 0.190 → with closing + area filter <b>0.282</b> · hole filling 0.276 (not used)</li>
+<li>Ellipse = cross ≈ rect at 3 × 3; larger SEs merge pores</li>
+<li>Rule: PASS &lt; 0.20 % area · MONITOR 0.20–1.20 % and longest &lt; 200 px · otherwise FAIL</li>
+<li>Same rule on the ground-truth masks: <b>30 / 36 decisions agree</b>, the other 6 are MONITOR instead of FAIL — no false PASS</li>
+<li>Erosion, dilation and hole filling written in NumPy, equal to OpenCV / SciPy (17 tests)</li></ul>
+<img src="../experiments/figures/dev_tuning.png" style="height:40%"><div class='num'>7 / 10</div></section>
+<section><h1>Results on the 36 test images</h1><div class='spk'>Speaker: Youssef Sameh</div><div class="two r"><table><tr><th>Method</th><th>IoU</th><th>Area err</th><th>ms</th></tr>
+<tr><td>Trivial (T = 127)</td><td>0.055</td><td>37.5 %</td><td>0.1</td></tr>
+<tr><td>Simple (Otsu + open)</td><td>0.047</td><td>27.0 %</td><td>4.5</td></tr>
+<tr><td>Pipeline A</td><td>0.030</td><td>45.2 %</td><td>9</td></tr>
+<tr><td>Pipeline B</td><td>0.171</td><td>3.4 %</td><td>27</td></tr>
+<tr><td><b>Pipeline C</b></td><td><b>0.245</b></td><td><b>1.9 %</b></td><td>39</td></tr></table>
+<img src="../experiments/figures/test_iou.png"></div>
+<p class="note">Noise robustness (3 seeds): σ = 10 → 0.225 · σ = 25 → 0.122 · σ = 50 → 0.045</p><div class='num'>8 / 10</div></section>
+<section><h1>Failure analysis: 20 worst test images</h1><div class='spk'>Speaker: Ahmed Genedy &amp; Amin Elsayed</div><img src="../experiments/failures/worst_04_118.png" style="height:44%">
+<table><tr><th>Category</th><th>n</th><th>Stage</th><th>Fix</th></tr>
+<tr><td>Pores / aggregate texture (FP)</td><td>9</td><td>threshold + morphology</td><td>shape filter: dev IoU 0.282 → <b>0.341</b></td></tr>
+<tr><td>Missed low-contrast cracks (FN)</td><td>7</td><td>smoothing + threshold</td><td>line detector / smaller C</td></tr>
+<tr><td>Shading (FP)</td><td>4</td><td>threshold</td><td>background flattening</td></tr></table><div class='num'>9 / 10</div></section>
+<section><h1>Honest limitations and what we would do next</h1><div class='spk'>Speaker: Youssef Sameh</div><ul><li>Full dev sweep shows two better values than the frozen ones: min area 40 (0.351), gamma 0.6 (0.307) — not applied, the test set was already used once</li>
+<li>No crack-free image in the dataset → PASS is untested · only 36 test images</li>
+<li>Fixed C = 4 breaks once noise σ ≥ 25</li>
+<li>Next: shape filter + the two values, evaluated on a <b>new</b> dataset</li>
+<li>Deliverables: CLI, public Streamlit demo, 17 CI tests, lossless RLE of masks, 125 logged dev runs</li></ul>
+<p class="big">Live demo →</p><div class='num'>10 / 10</div></section>
+</body></html>

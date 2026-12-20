@@ -1,0 +1,9 @@
+{
+  "name": "pipeline_b",
+  "description": "Pipeline B: gamma, centred 2D Butterworth low-pass in the frequency domain, local adaptive Gaussian threshold.",
+  "gamma": 0.8,
+  "d0": 40.0,
+  "order": 2,
+  "block_size": 17,
+  "c": 4.0
+}
